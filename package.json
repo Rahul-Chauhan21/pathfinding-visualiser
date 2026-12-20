@@ -1,0 +1,11 @@
+{
+  "name": "pathfinding-visualizer",
+  "version": "1.0.0",
+  "description": "Pathfinding, X-rayed · 3D — interactive 3D graph search lessons, quizzes, and live maze sandbox",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8736",
+    "test": "node --test tests/pathfinding.test.mjs"
+  }
+}

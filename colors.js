@@ -1,0 +1,20 @@
+// Shared paper-and-ink palette used by the 3D engine and lessons.
+export const C = {
+  ink: '#2b2420',
+  wall: '#4d413a',
+  card: '#fffdf8',
+  soft: '#e7dccb',
+  soft2: '#efe6d8',
+  green: '#bfe0a3',
+  greenD: '#3d7727',
+  amber: '#f6d58e',
+  blue: '#d3e3f6',
+  purple: '#ddd0f4',
+  pink: '#f8ccd6',
+  teal: '#c4ebe2',
+  red: '#e2523f',
+  leak: '#f08a78',
+  grey: '#cfc6ba',
+  peach: '#fbd3b5',
+  mud: '#e8b98a',
+};

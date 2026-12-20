@@ -1,0 +1,181 @@
+// Lesson 7: Choosing the right pathfinder (uses compare 3D kit)
+const choosingPathfinder = {
+  lang: 'JavaScript',
+  learn: [
+    'Which algorithms guarantee optimal paths on unweighted vs weighted maps',
+    'How much search area A* and Bidirectional BFS save over BFS/Dijkstra',
+    'Why DFS and Greedy trade optimality for speed or simplicity',
+    'What real games, GPS apps, and social graphs pick in production',
+  ],
+  codes: {
+    main: [
+      '// Real-world pathfinding cheat sheet',
+      'function pickPathfinder(graph) {',
+      '  if (graph.hasWeights && graph.hasCoords)',
+      '    return aStar(graph)            // games & GPS',
+      '  if (graph.hasWeights)',
+      '    return dijkstra(graph)         // network routing',
+      '  if (graph.knownGoal && !graph.hasCoords)',
+      '    return biBfs(graph)            // social graphs',
+      '  if (graph.carveMaze || !graph.needOptimal)',
+      '    return dfsOrGreedy(graph)      // mazes / fast scout',
+      '  return bfs(graph)                // unweighted grid',
+      '}',
+    ],
+  },
+  scene: { kit: 'compare' },
+  steps: [
+    {
+      title: 'Tiles explored on a 13×13 grid with obstacles',
+      tag: 'concept',
+      hl: [3, 4],
+      at: 'astar',
+      body: `<p>Look at how many tiles each algorithm expands before reaching Goal on an obstacle maze. BFS and Dijkstra flood almost the entire map (~110 tiles).</p>
+        <p><b>A*</b> and <b>Bidirectional BFS</b> slice that work by 60–75% while keeping guaranteed shortest paths.</p>`,
+      key: { type: 'idea', text: 'A* beats Dijkstra by focusing its search cone toward Goal; Bi-BFS beats BFS by shrinking radius from d to d/2.' },
+      state: {
+        title: 'tiles explored (lower = less work)',
+        bars: {
+          bfs: { h: 112, text: '~112', tag: ['floods', 'amber'], st: 'compare' },
+          dfs: { h: 68, text: '~68', tag: ['detour', 'bad'], st: 'bad' },
+          dijkstra: { h: 112, text: '~112', tag: ['floods', 'amber'], st: 'compare' },
+          astar: { h: 28, text: '~28', tag: ['optimal ✓', 'ok'], st: 'ok' },
+          greedy: { h: 34, text: '~34', tag: ['no opt', 'ink'], st: 'idle' },
+          bibfs: { h: 42, text: '~42', tag: ['2 waves', 'ok'], st: 'ok' },
+        },
+        metrics: { 'Fewest optimal': 'A*', Speedup: '~4×' },
+      },
+    },
+    {
+      title: 'Weighted terrain: only Dijkstra and A* win',
+      tag: 'concept',
+      hl: [3, 4, 5, 6],
+      at: 'dijkstra',
+      guess: {
+        q: 'Your RPG map has roads (cost 1), forests (cost 3), and swamps (cost 5), and you have (x, y) coordinates. Which algorithm gives the fastest GUARANTEED optimal route?',
+        opts: ['Breadth-First Search', 'A* Search with admissible heuristic', 'Depth-First Search'],
+        a: 1,
+        why: 'BFS and DFS ignore terrain weights. Both Dijkstra and A* find the exact optimal weighted route, and A* explores far fewer tiles.',
+      },
+      body: `<p>When roads, traffic, or mud change edge costs, unweighted algorithms (BFS, Bi-BFS, DFS) ignore those weights completely.</p>
+        <p><b>Dijkstra</b> works on any non-negative weighted graph; add coordinates and <b>A*</b> dominates.</p>`,
+      state: {
+        title: 'weighted shortest-path optimality',
+        bars: {
+          bfs: { h: 25, text: 'No', tag: ['hops only', 'bad'], st: 'dim' },
+          dfs: { h: 15, text: 'No', tag: ['arbitrary', 'bad'], st: 'dim' },
+          dijkstra: { h: 95, text: 'Yes ✓', tag: ['no coords', 'ok'], st: 'ok' },
+          astar: { h: 100, text: 'Yes ✓', tag: ['fastest!', 'ok'], st: 'ok' },
+          greedy: { h: 25, text: 'No', tag: ['ignores g', 'bad'], st: 'dim' },
+          bibfs: { h: 25, text: 'No', tag: ['hops only', 'bad'], st: 'dim' },
+        },
+        metrics: { 'Weighted optimal': 'Dijkstra & A*' },
+      },
+    },
+    {
+      title: 'No coordinates? Bidirectional BFS & Dijkstra shine',
+      tag: 'deep',
+      hl: [5, 6, 7, 8],
+      at: 'bibfs',
+      body: `<p>Not every graph lives on an (x, y) map. Network packet routers (OSPF) have latencies with no straight-line heuristic — so they run <b>Dijkstra</b>.</p>
+        <p>Unweighted social graphs ("degrees of separation") have no coordinates either — so they run <b>Bidirectional BFS</b>.</p>`,
+      state: {
+        title: 'best pick without (x, y) coordinates',
+        bars: {
+          bfs: { h: 60, text: 'Good', tag: ['unweighted', 'ink'], st: 'idle' },
+          dfs: { h: 30, text: 'Reach', tag: ['cycles', 'grey'], st: 'dim' },
+          dijkstra: { h: 95, text: 'Weighted', tag: ['OSPF', 'ok'], st: 'ok' },
+          astar: { h: 25, text: 'No h(n)', tag: ['= Dijkstra', 'grey'], st: 'dim' },
+          greedy: { h: 20, text: 'No h(n)', tag: ['needs h', 'bad'], st: 'dim' },
+          bibfs: { h: 100, text: 'Social', tag: ['O(b^d/2)', 'ok'], st: 'ok' },
+        },
+        metrics: { 'Weighted graph': 'Dijkstra', 'Unweighted': 'Bi-BFS' },
+      },
+    },
+    {
+      title: 'Optimality vs speed: Greedy & DFS trade-offs',
+      tag: 'problem',
+      hl: [9, 10],
+      at: 'greedy',
+      guess: {
+        q: 'You are carving a random labyrinth maze for a game level (not finding a shortest path). Which algorithm is the classic fit?',
+        opts: ['Dijkstra\'s weighted search', 'A* heuristic search', 'DFS recursive backtracker'],
+        a: 2,
+        why: 'Randomized DFS carves long, winding corridors naturally and is the classic maze-generation algorithm.',
+      },
+      body: `<p>Never discard DFS or Greedy — just use them for the right job. DFS carves mazes and detects cycles; Greedy scouts fast paths when strict optimality isn't required.</p>`,
+      state: {
+        title: 'non-optimal specialists',
+        bars: {
+          bfs: { h: 50, text: 'Optimal', tag: ['unweighted', 'ink'], st: 'dim' },
+          dfs: { h: 90, text: 'Mazes', tag: ['cycles ✓', 'amber'], st: 'compare' },
+          dijkstra: { h: 50, text: 'Optimal', tag: ['weighted', 'ink'], st: 'dim' },
+          astar: { h: 50, text: 'Optimal', tag: ['guided', 'ink'], st: 'dim' },
+          greedy: { h: 90, text: 'Scout', tag: ['fast open', 'amber'], st: 'compare' },
+          bibfs: { h: 50, text: 'Optimal', tag: ['2 waves', 'ink'], st: 'dim' },
+        },
+        metrics: { 'Maze carving': 'DFS', 'Fast scout': 'Greedy' },
+      },
+    },
+    {
+      title: 'Test every algorithm on your own 3D maze',
+      tag: 'recap',
+      hl: [3, 5, 7, 11],
+      hlType: 'good',
+      at: 'astar',
+      body: `<p>Now jump into the <b>Live 3D Pathfinding Sandbox</b>! Paint walls and weight-5 mud directly on the 3D tiles, load the U-Trap or Mud Shortcut preset, and watch all 6 algorithms race head-to-head.</p>`,
+      key: { type: 'idea', text: 'Unweighted → BFS / Bi-BFS. Weighted → Dijkstra. Weighted + coords → A*. Mazes/cycles → DFS.' },
+      state: {
+        title: 'production role summary',
+        bars: {
+          bfs: { h: 75, text: 'Unwgt', tag: ['simple ✓', 'ok'], st: 'ok' },
+          dfs: { h: 65, text: 'Mazes', tag: ['cycles', 'ink'], st: 'idle' },
+          dijkstra: { h: 90, text: 'Routers', tag: ['weights ✓', 'ok'], st: 'ok' },
+          astar: { h: 100, text: 'Games', tag: ['top pick', 'ok'], st: 'ok' },
+          greedy: { h: 60, text: 'Scout', tag: ['no opt', 'amber'], st: 'compare' },
+          bibfs: { h: 88, text: 'Social', tag: ['2 waves ✓', 'ok'], st: 'ok' },
+        },
+        metrics: { Games: 'A*', Routers: 'Dijkstra' },
+      },
+    },
+  ],
+  quiz: [
+    {
+      q: 'Which algorithm is the standard choice for NPC movement on a weighted 2D/3D game map?',
+      opts: ['A* Search', 'Depth-First Search', 'Bubble Sort', 'Plain BFS'],
+      a: 0,
+      why: 'Game maps have both terrain weights and coordinates, letting A* find guaranteed optimal routes quickly.',
+      scene: 1,
+    },
+    {
+      q: 'You need shortest-hop connections between two specific users on a 100M-user unweighted social graph. Which fits best?',
+      opts: ['Bidirectional BFS', 'Greedy Best-First', 'Depth-First Search', 'Standard A*'],
+      a: 0,
+      why: 'With no coordinates for a heuristic and a known target user, Bidirectional BFS cuts work from b^d to 2·b^(d/2).',
+      scene: 2,
+    },
+    {
+      q: 'Internet routers (OSPF) compute lowest-latency paths across weighted links without geographic heuristics. Which algorithm do they run?',
+      opts: ["Dijkstra's Algorithm", 'Greedy Best-First', 'Depth-First Search', 'Bidirectional BFS'],
+      a: 0,
+      why: 'Dijkstra guarantees optimal weighted paths without needing coordinates.',
+      scene: 2,
+    },
+    {
+      q: 'Which pair of algorithms does NOT guarantee shortest paths?',
+      opts: ['DFS and Greedy Best-First', 'BFS and Dijkstra', 'A* and Dijkstra', 'BFS and Bidirectional BFS'],
+      a: 0,
+      why: 'DFS follows arbitrary branches and Greedy ignores accumulated cost g(n).',
+      scene: 3,
+    },
+    {
+      q: 'On an unweighted grid with obstacles, why does A* usually beat BFS in explored tile count?',
+      opts: ['Its heuristic avoids expanding tiles moving away from Goal', 'BFS cannot traverse diagonal corridors', 'A* skips marking tiles as visited', 'BFS always visits every tile twice'],
+      a: 0,
+      why: 'Manhattan distance gives higher f(n) to backward tiles, focusing expansion toward Goal.',
+      scene: 0,
+    },
+  ],
+};
+
+export default choosingPathfinder;
