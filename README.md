@@ -1,6 +1,6 @@
 # Pathfinding, X-rayed · 3D
 
-An interactive 3D pathfinding visualizer and lesson app built in the paper-and-ink Three.js architecture of [Android, X-rayed](https://android-visualiser.vercel.app/).
+An interactive 3D pathfinding visualiser and lesson app built with Three.js.
 
 Zero build step: static ES modules + Three.js 0.170 loaded through an importmap.
 

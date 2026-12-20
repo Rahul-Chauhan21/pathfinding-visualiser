@@ -1,4 +1,4 @@
-// 3D engine ported from Android, X-rayed (Three.js 0.170, orthographic isometric,
+// 3D engine (Three.js 0.170, orthographic isometric,
 // toon shading with ink outlines, CSS2D labels, subtle grid floor, soft shadows).
 // Scene kits for Pathfinding, X-rayed:
 //   grid    – 3D isometric tile board with walls, mud weights, expanding waves, path ribbon & click-to-edit raycasting

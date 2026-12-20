@@ -142,7 +142,7 @@ const choosingPathfinder = {
   quiz: [
     {
       q: 'Which algorithm is the standard choice for NPC movement on a weighted 2D/3D game map?',
-      opts: ['A* Search', 'Depth-First Search', 'Bubble Sort', 'Plain BFS'],
+      opts: ['A* Search', 'Depth-First Search', 'Random Walk', 'Plain BFS'],
       a: 0,
       why: 'Game maps have both terrain weights and coordinates, letting A* find guaranteed optimal routes quickly.',
       scene: 1,
