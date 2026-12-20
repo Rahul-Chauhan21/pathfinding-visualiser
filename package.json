@@ -1,7 +1,8 @@
 {
-  "name": "pathfinding-visualizer",
+  "name": "pathfinding-visualiser",
   "version": "1.0.0",
   "description": "Pathfinding, X-rayed · 3D — interactive 3D graph search lessons, quizzes, and live maze sandbox",
+  "homepage": "https://rahul-chauhan21.github.io/pathfinding-visualiser",
   "type": "module",
   "private": true,
   "scripts": {

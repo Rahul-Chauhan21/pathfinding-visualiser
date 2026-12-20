@@ -932,7 +932,7 @@ function renderHome(ticket) {
     }).join('')}</div>
     <h2 class="sec">Badges <small>get 80% on a lesson quiz to earn one</small></h2>
     <div class="badges">${LESSONS.map((L) => `<div class="bdg ${S.badges[L.id] ? '' : 'locked'}"><span class="be">${L.badge.emoji}</span><div><b>${L.badge.name}</b><small>${L.title.split(':')[0]}</small></div></div>`).join('')}</div>
-    <div class="homefoot">Drag any 3D scene to rotate · <kbd>←</kbd> <kbd>→</kbd> steps · <kbd>1</kbd>–<kbd>4</kbd> answers</div>`;
+    <div class="homefoot">Drag any 3D scene to rotate · <kbd>←</kbd> <kbd>→</kbd> steps · <kbd>1</kbd>–<kbd>4</kbd> answers · <a href="https://github.com/Rahul-Chauhan21/pathfinding-visualiser" target="_blank" rel="noopener">GitHub</a></div>`;
 
   Promise.all([loadLesson(HERO.lesson), engineReady]).then(([L]) => {
     if (ticket !== routeTicket) return;
